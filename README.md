@@ -1,16 +1,16 @@
 # Hi, I'm Wenzhe Wang 👋
 
-I build **RL post-training systems**, with a focus on rollout reliability, reproducible diagnostics, and validation on NVIDIA GPUs and Ascend NPUs. I'm an **active committer of [verl-omni](https://github.com/verl-project/verl-omni)** and a co-owner of its [trainer module](https://github.com/verl-project/verl-omni/blob/main/docs/community/governance.md#active-committers).
+I build **RL post-training systems** focused on rollout reliability and reproducible diagnostics across NVIDIA GPUs and Ascend NPUs. I'm an **active committer on the [verl-omni](https://github.com/verl-project/verl-omni) project** and a co-owner of its [trainer module](https://github.com/verl-project/verl-omni/blob/main/docs/community/governance.md#active-committers).
 
-I maintain **[RL RunCheck](https://github.com/WenzheWang/rl-runcheck)**, an offline tool for tracing the path from an actor's intended weight update to the weights that serve the first rollout requests. **[Try the BF16 fault-and-repair replay offline](https://github.com/WenzheWang/rl-runcheck/blob/main/docs/quickstart.md#replay-the-bf16-fault-and-repair)** — no GPU required.
+I maintain **[RL RunCheck](https://github.com/WenzheWang/rl-runcheck)**. It traces a weight update from what the actor intended to publish to the weights rollout workers actually used for their first requests. **[Try the BF16 fault-and-repair replay offline](https://github.com/WenzheWang/rl-runcheck/blob/main/docs/quickstart.md#replay-the-bf16-fault-and-repair)** — no GPU required.
 
 ## Selected work
 
 ### Find where a rollout weight update went wrong
 
-In a controlled A800 experiment, a worker loaded and acknowledged a payload containing the old BF16 weight. RunCheck identified the first mismatch at publication; republishing the intended weight restored the five fixed-token log probabilities to the healthy control. [Public receipt and reproduction](https://github.com/WenzheWang/rl-runcheck/tree/main/examples/bf16-rollout-reload) · [v0.2.0rc2 pre-release](https://github.com/WenzheWang/rl-runcheck/releases/tag/v0.2.0rc2)
+In a controlled A800 experiment, a worker loaded and acknowledged a payload containing a stale BF16 weight. RunCheck found the first mismatch at publication. After republishing the intended weight, all five fixed-token log probabilities matched the healthy control again. [Public receipt and reproduction](https://github.com/WenzheWang/rl-runcheck/tree/main/examples/bf16-rollout-reload) · [v0.2.0rc2 pre-release](https://github.com/WenzheWang/rl-runcheck/releases/tag/v0.2.0rc2)
 
-In a paired **Ascend 950DT** experiment, I compared two TP2 replicas on four cards with four replicas on eight cards. In both setups, the launcher blocked rollout when a rank retained stale weights or did not report its active weights, then reopened admission after matching readbacks. This checks one sampled projection and a fixed request, not training throughput. [Experiment](https://github.com/WenzheWang/rl-runcheck/pull/30) · [Public replay receipt](https://github.com/WenzheWang/rl-runcheck/blob/main/examples/publication-roster/ascend-replica-scale.json)
+I compared **2 replicas on 4 Ascend 950DT cards** with **4 replicas on 8 cards**, using TP=2 in both setups. The launcher blocked rollouts when a rank kept a stale weight shard or failed to report its active weight. It admitted requests once the readbacks matched the published weights. The experiment covers one sampled projection and one fixed request, not training throughput. [Experiment](https://github.com/WenzheWang/rl-runcheck/pull/30) · [Public replay receipt](https://github.com/WenzheWang/rl-runcheck/blob/main/examples/publication-roster/ascend-replica-scale.json)
 
 ### Compare diffusion rollouts across runs
 
@@ -18,7 +18,7 @@ I added an opt-in probe at the TransferQueue write boundary in verl-omni. It com
 
 ### Make native reward execution observable
 
-I helped land a [shared microbatch executor for native reward scorers](https://github.com/verl-project/verl-omni/pull/924), then added [runtime statistics](https://github.com/verl-project/verl-omni/pull/955) for actual batch sizes, queue wait, and forward time. The linked PRs document the correctness checks and their limits.
+I helped land a [shared microbatch executor for native reward scorers](https://github.com/verl-project/verl-omni/pull/924), then added [runtime statistics](https://github.com/verl-project/verl-omni/pull/955) for observed batch sizes, queue wait, and forward time.
 
 **Distributed training in VeOmni:** I enabled [opt-in per-block `torch.compile` for dense Qwen3-VL with FSDP2 on CUDA](https://github.com/ByteDance-Seed/VeOmni/pull/1009) and extended [HSDP replica all-reduce control](https://github.com/ByteDance-Seed/VeOmni/pull/1026) to custom training loops during gradient accumulation.
 
@@ -35,7 +35,7 @@ I helped land a [shared microbatch executor for native reward scorers](https://g
 
 ## Research
 
-I have a PhD from Zhejiang University and a research background in computer vision and computational imaging. My interests include distributed training systems, vision-language models, and computational imaging.
+I have a PhD from Zhejiang University, with a research background in computer vision and computational imaging. My current interests include distributed training systems and vision-language models.
 
 ### Selected publications
 
