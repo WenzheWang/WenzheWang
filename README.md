@@ -1,41 +1,37 @@
 # Hi, I'm Wenzhe Wang 👋
 
-I work on **AI systems and multimodal RL post-training**, with a research background in computer vision and computational imaging and a PhD from Zhejiang University.
+I build **RL post-training systems**, with a focus on rollout reliability, reproducible diagnostics, and validation on NVIDIA GPUs and Ascend NPUs. I'm an **active committer of [verl-omni](https://github.com/verl-project/verl-omni)** and a co-owner of its [trainer module](https://github.com/verl-project/verl-omni/blob/main/docs/community/governance.md#active-committers).
 
-I'm an **Active Committer of [verl-omni](https://github.com/verl-project/verl-omni)** and a co-owner of its `verl_omni/trainer/` module, as listed in the [official governance](https://github.com/verl-project/verl-omni/blob/main/docs/community/governance.md#active-committers). I also contribute to [VeOmni](https://github.com/ByteDance-Seed/VeOmni), [TileLang](https://github.com/tile-ai/tilelang), and [verl](https://github.com/verl-project/verl).
+I maintain **[RL RunCheck](https://github.com/WenzheWang/rl-runcheck)**, an offline tool for tracing the path from an actor's intended weight update to the weights that serve the first rollout requests. **[Try the BF16 fault-and-repair replay offline](https://github.com/WenzheWang/rl-runcheck/blob/main/docs/quickstart.md#replay-the-bf16-fault-and-repair)** — no GPU required.
 
-## Open-source work
+## Selected work
 
-My engineering focus spans three connected areas:
+### Find where a rollout weight update went wrong
 
-- **Multimodal RL systems** — reward scheduling, batched reward inference, and rollout–training integration.
-- **Distributed training and reliability** — FSDP2/HSDP, packing and memory management, failure propagation, and reproducible validation.
-- **Accelerator and kernel tooling** — Ascend/NPU enablement, Triton operators, and TileLang autotuning observability.
+In a controlled A800 experiment, a worker loaded and acknowledged a payload containing the old BF16 weight. RunCheck identified the first mismatch at publication; republishing the intended weight restored the five fixed-token log probabilities to the healthy control. [Public receipt and reproduction](https://github.com/WenzheWang/rl-runcheck/tree/main/examples/bf16-rollout-reload) · [v0.2.0rc2 pre-release](https://github.com/WenzheWang/rl-runcheck/releases/tag/v0.2.0rc2)
 
-### Selected merged contributions
+### Compare diffusion rollouts across runs
 
-| Project | Contribution |
-| --- | --- |
-| verl-omni | [Native reward replica scheduling #677](https://github.com/verl-project/verl-omni/pull/677) |
-| verl-omni | [Retain PickScore weights on CPU during sleep #708](https://github.com/verl-project/verl-omni/pull/708) |
-| verl-omni | [Propagate IPC weight-update failures #735](https://github.com/verl-project/verl-omni/pull/735) and [preserve inherited adapter transport checks #758](https://github.com/verl-project/verl-omni/pull/758) |
-| verl-omni | [Qwen3-Omni Thinker DAPO phase one #456](https://github.com/verl-project/verl-omni/pull/456) |
-| VeOmni | [Ascend Triton clamped SwiGLU #1104](https://github.com/ByteDance-Seed/VeOmni/pull/1104) and [packed ChunkMBS support #898](https://github.com/ByteDance-Seed/VeOmni/pull/898) |
-| TileLang | [Structured autotuning trial reporting #3393](https://github.com/tile-ai/tilelang/pull/3393) |
+I added an opt-in probe at the TransferQueue write boundary in verl-omni. It compares latent, timestep, and rollout log-probability digests by row identity and reports write submission order separately. [Merged change and validation](https://github.com/verl-project/verl-omni/pull/1076)
+
+### Make native reward execution observable
+
+I helped land a [shared microbatch executor for native reward scorers](https://github.com/verl-project/verl-omni/pull/924), then added [runtime statistics](https://github.com/verl-project/verl-omni/pull/955) for actual batch sizes, queue wait, and forward time. The linked PRs document the correctness checks and their limits.
 
 <details>
 <summary>Earlier contributions</summary>
 
-- **verl-omni:** [Batched CLAP reward inference #367](https://github.com/verl-project/verl-omni/pull/367), [strip responses from worker batches #430](https://github.com/verl-project/verl-omni/pull/430), [reject silent fallbacks #429](https://github.com/verl-project/verl-omni/pull/429), and [batched PickScore inference #346](https://github.com/verl-project/verl-omni/pull/346).
-- **VeOmni:** [Qwen3-VL FSDP2 torch compile #1009](https://github.com/ByteDance-Seed/VeOmni/pull/1009), [HSDP all-reduce control #1026](https://github.com/ByteDance-Seed/VeOmni/pull/1026), and [deterministic mapping cycles #1045](https://github.com/ByteDance-Seed/VeOmni/pull/1045).
-- **verl:** [FSDP and SkyPilot guide updates #7185](https://github.com/verl-project/verl/pull/7185).
-- **TileLang:** [Validate T.gemm k_pack arguments #3094](https://github.com/tile-ai/tilelang/pull/3094).
+- **verl-omni, reward execution:** [Replica scheduling #677](https://github.com/verl-project/verl-omni/pull/677), [PickScore CPU residency #708](https://github.com/verl-project/verl-omni/pull/708), [CLAP batching #367](https://github.com/verl-project/verl-omni/pull/367), and [PickScore batching #346](https://github.com/verl-project/verl-omni/pull/346).
+- **verl-omni, trainer and rollout:** [IPC failure propagation #735](https://github.com/verl-project/verl-omni/pull/735), [adapter transport checks #758](https://github.com/verl-project/verl-omni/pull/758), [Qwen3-Omni Thinker DAPO #456](https://github.com/verl-project/verl-omni/pull/456), [leaner worker batches #430](https://github.com/verl-project/verl-omni/pull/430), and [reject silent fallbacks #429](https://github.com/verl-project/verl-omni/pull/429).
+- **[VeOmni](https://github.com/ByteDance-Seed/VeOmni):** [Ascend Triton clamped SwiGLU #1104](https://github.com/ByteDance-Seed/VeOmni/pull/1104), [packed ChunkMBS #898](https://github.com/ByteDance-Seed/VeOmni/pull/898), [Qwen3-VL FSDP2 compile #1009](https://github.com/ByteDance-Seed/VeOmni/pull/1009), [HSDP all-reduce control #1026](https://github.com/ByteDance-Seed/VeOmni/pull/1026), and [deterministic mapping cycles #1045](https://github.com/ByteDance-Seed/VeOmni/pull/1045).
+- **[verl](https://github.com/verl-project/verl):** [FSDP and SkyPilot guide updates #7185](https://github.com/verl-project/verl/pull/7185).
+- **[TileLang](https://github.com/tile-ai/tilelang):** [Structured autotuning trial reporting #3393](https://github.com/tile-ai/tilelang/pull/3393) and [T.gemm k_pack validation #3094](https://github.com/tile-ai/tilelang/pull/3094).
 
 </details>
 
 ## Research
 
-My research interests include distributed training systems, vision-language models, and computational imaging.
+I have a PhD from Zhejiang University and a research background in computer vision and computational imaging. My interests include distributed training systems, vision-language models, and computational imaging.
 
 ### Selected publications
 
