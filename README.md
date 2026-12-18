@@ -10,6 +10,8 @@ I maintain **[RL RunCheck](https://github.com/WenzheWang/rl-runcheck)**, an offl
 
 In a controlled A800 experiment, a worker loaded and acknowledged a payload containing the old BF16 weight. RunCheck identified the first mismatch at publication; republishing the intended weight restored the five fixed-token log probabilities to the healthy control. [Public receipt and reproduction](https://github.com/WenzheWang/rl-runcheck/tree/main/examples/bf16-rollout-reload) · [v0.2.0rc2 pre-release](https://github.com/WenzheWang/rl-runcheck/releases/tag/v0.2.0rc2)
 
+In a paired **Ascend 950DT** experiment, I compared two TP2 replicas on four cards with four replicas on eight cards. In both setups, the launcher blocked rollout when a rank retained stale weights or did not report its active weights, then reopened admission after matching readbacks. This checks one sampled projection and a fixed request, not training throughput. [Experiment](https://github.com/WenzheWang/rl-runcheck/pull/30) · [Public replay receipt](https://github.com/WenzheWang/rl-runcheck/blob/main/examples/publication-roster/ascend-replica-scale.json)
+
 ### Compare diffusion rollouts across runs
 
 I added an opt-in probe at the TransferQueue write boundary in verl-omni. It compares latent, timestep, and rollout log-probability digests by row identity and reports write submission order separately. [Merged change and validation](https://github.com/verl-project/verl-omni/pull/1076)
@@ -18,12 +20,14 @@ I added an opt-in probe at the TransferQueue write boundary in verl-omni. It com
 
 I helped land a [shared microbatch executor for native reward scorers](https://github.com/verl-project/verl-omni/pull/924), then added [runtime statistics](https://github.com/verl-project/verl-omni/pull/955) for actual batch sizes, queue wait, and forward time. The linked PRs document the correctness checks and their limits.
 
+**Distributed training in VeOmni:** I enabled [opt-in per-block `torch.compile` for dense Qwen3-VL with FSDP2 on CUDA](https://github.com/ByteDance-Seed/VeOmni/pull/1009) and extended [HSDP replica all-reduce control](https://github.com/ByteDance-Seed/VeOmni/pull/1026) to custom training loops during gradient accumulation.
+
 <details>
 <summary>Earlier contributions</summary>
 
 - **verl-omni, reward execution:** [Replica scheduling #677](https://github.com/verl-project/verl-omni/pull/677), [PickScore CPU residency #708](https://github.com/verl-project/verl-omni/pull/708), [CLAP batching #367](https://github.com/verl-project/verl-omni/pull/367), and [PickScore batching #346](https://github.com/verl-project/verl-omni/pull/346).
 - **verl-omni, trainer and rollout:** [IPC failure propagation #735](https://github.com/verl-project/verl-omni/pull/735), [adapter transport checks #758](https://github.com/verl-project/verl-omni/pull/758), [Qwen3-Omni Thinker DAPO #456](https://github.com/verl-project/verl-omni/pull/456), [leaner worker batches #430](https://github.com/verl-project/verl-omni/pull/430), and [reject silent fallbacks #429](https://github.com/verl-project/verl-omni/pull/429).
-- **[VeOmni](https://github.com/ByteDance-Seed/VeOmni):** [Ascend Triton clamped SwiGLU #1104](https://github.com/ByteDance-Seed/VeOmni/pull/1104), [packed ChunkMBS #898](https://github.com/ByteDance-Seed/VeOmni/pull/898), [Qwen3-VL FSDP2 compile #1009](https://github.com/ByteDance-Seed/VeOmni/pull/1009), [HSDP all-reduce control #1026](https://github.com/ByteDance-Seed/VeOmni/pull/1026), and [deterministic mapping cycles #1045](https://github.com/ByteDance-Seed/VeOmni/pull/1045).
+- **[VeOmni](https://github.com/ByteDance-Seed/VeOmni):** [Ascend Triton clamped SwiGLU #1104](https://github.com/ByteDance-Seed/VeOmni/pull/1104), [packed ChunkMBS #898](https://github.com/ByteDance-Seed/VeOmni/pull/898), and [deterministic mapping cycles #1045](https://github.com/ByteDance-Seed/VeOmni/pull/1045).
 - **[verl](https://github.com/verl-project/verl):** [FSDP and SkyPilot guide updates #7185](https://github.com/verl-project/verl/pull/7185).
 - **[TileLang](https://github.com/tile-ai/tilelang):** [Structured autotuning trial reporting #3393](https://github.com/tile-ai/tilelang/pull/3393) and [T.gemm k_pack validation #3094](https://github.com/tile-ai/tilelang/pull/3094).
 
